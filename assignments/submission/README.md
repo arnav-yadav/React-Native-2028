@@ -122,6 +122,10 @@ Product counts after seeding and the one manual insert: Stationery 4, Snacks 3, 
 
 Known limitation: images are external Unsplash links. If one fails to load, an emoji tile is shown.
 
+## Demo
+
+[Watch the demo video](demo/demo.mp4): live categories, search, tabs, product grid, ADD alert, empty category, and a price changed in Supabase showing in the app.
+
 ## Screenshots
 
 ### A6: Database schema
