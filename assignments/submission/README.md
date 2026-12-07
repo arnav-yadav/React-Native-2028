@@ -20,7 +20,7 @@ npx expo start -c
 |---|-----------|---------|
 | A1 | Static home shell | Header (name, tagline, campus location in a `flexDirection: 'row'`), search `TextInput`, `ScrollView` with "Shop by Category" title and intro, `SafeAreaView`, `StyleSheet.create`. |
 | A2 | Interactive home | Controlled search (`useState`, `value`/`onChangeText`), clear button for non-empty input, "Searching for: ..." preview (no filtering), typed `categories.ts`, reusable `CategoryCard` with `onPress` callback, 3-column `flexWrap` grid via `map`. |
-| A3 | Navigation | Root `Stack` + tabs (Home / Explore), single dynamic `category/[id].tsx`, `router.push` with `id`, `categories.find`, `category?.name`-style title, "Category not found" for invalid ids. |
+| A3 | Navigation | Root `Stack` + native tabs (Home / Explore), single dynamic `category/[id].tsx`, `router.push` with `id`, `categories.find`, `category?.name`-style title, "Category not found" for invalid ids. |
 | A4 | Products | Typed `Product` data (12 products, `categoryId` links to `Category.id`), reusable `ProductCard` with typed `onAdd`, `products.filter` per category, product-specific "Cart coming soon" alert. |
 | A5 | FlatList catalog | `FlatList` with `keyExtractor`, `numColumns={2}`, `columnWrapperStyle`, `ListHeaderComponent` (title + count), `ListEmptyComponent` for a valid empty category, distinct invalid-id view. |
 | A6 | Database schema | `category` and `products` tables, identity keys, foreign key, constraints, RLS ([schema.sql](database/schema.sql), [constraint-tests.sql](database/constraint-tests.sql)). |
@@ -58,7 +58,7 @@ The publishable key is safe inside the app because it only has these permissions
 
 ```text
 Root Stack
-├── (tabs)            ← tabs, header hidden
+├── (tabs)            ← native tabs, header hidden
 │   ├── Home          ← search + category grid
 │   └── Explore
 └── category/[id]     ← pushed on top of tabs; Back returns to Home
@@ -74,7 +74,8 @@ src/
   app/
     _layout.tsx          Root Stack
     (tabs)/
-      _layout.tsx        Tabs
+      _layout.tsx        Native tabs
+      _layout.web.tsx    Tab bar for web
       index.tsx          Home (live categories)
       explore.tsx        Explore
     category/
@@ -158,9 +159,21 @@ Known limitation: images are external Unsplash links. If one fails to load, an e
 
 ### A8: Data API
 
+**Privileges: both client roles can read but not insert, update or delete**
+
+<img src="screenshots/a8-1.png" alt="Privileges: both client roles can read but not insert, update or delete" width="700">
+
 **Postman run: reads return 200, guest PATCH returns 401**
 
 <img src="screenshots/a8-2.png" alt="Postman run: reads return 200, guest PATCH returns 401" width="700">
+
+**Guest PATCH response: permission denied**
+
+<img src="screenshots/a8-3.png" alt="Guest PATCH response: permission denied" width="500">
+
+**Product 1 (Cotton Hostel Bedsheet) set to unavailable: the public list starts at id 2**
+
+<img src="screenshots/a8-4.png" alt="Product 1 (Cotton Hostel Bedsheet) set to unavailable: the public list starts at id 2" width="500">
 
 ### A9: Live categories
 

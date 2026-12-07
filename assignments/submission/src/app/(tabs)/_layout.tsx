@@ -1,31 +1,19 @@
-import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { NativeTabs } from 'expo-router/native-tabs';
 
-import { colors, fontSize, fontWeight, spacing } from '@/constants/theme';
-
-const tabIcon = (emoji: string) =>
-  function TabIcon({ focused }: { focused: boolean }) {
-    return <Text style={{ fontSize: 24, opacity: focused ? 1 : 0.5 }}>{emoji}</Text>;
-  };
+import { colors } from '@/constants/theme';
 
 export default function TabLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarLabelStyle: { fontSize: fontSize.caption, fontWeight: fontWeight.bold },
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          height: 64,
-          paddingTop: spacing.sm,
-        },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('🏠') }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: tabIcon('🧭') }} />
-    </Tabs>
+    <NativeTabs tintColor={colors.primary}>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="explore">
+        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="safari.fill" md="explore" />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }
