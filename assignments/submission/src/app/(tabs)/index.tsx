@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
 import CategoryCard from '@/components/CategoryCard';
 import { colors, fontSize, fontWeight, radius, spacing } from '@/constants/theme';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { supabase } from '../../../utils/supabase';
 
 // Never leave search "blank": suggest what students look for most.
 const popularSearches = ['Notebooks', 'Noodles', 'Bottles', 'Desk lamp'];
@@ -13,6 +14,29 @@ const popularSearches = ['Notebooks', 'Noodles', 'Bottles', 'Desk lamp'];
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(supabase !== null);
+  const [error, setError] = useState(supabase ? '' : 'Supabase is not configured. Check your .env file.');
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true; // ignore a response that arrives after the screen is gone
+
+    supabase
+      .from('category')
+      .select('id, name, image')
+      .order('id')
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setError(`Could not load categories: ${error.message}`);
+        else setCategories(data.map((row) => ({ ...row, id: String(row.id) })));
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleCategoryPress = (category: Category) => {
     router.push({ pathname: '/category/[id]', params: { id: category.id } });
@@ -108,6 +132,12 @@ export default function HomeScreen() {
         <Text style={styles.sectionIntro}>
           Stationery, snacks, study gear, bottles and room essentials, all in one place.
         </Text>
+
+        {loading && <ActivityIndicator size="large" color={colors.primary} />}
+        {error !== '' && <Text style={styles.status}>{error}</Text>}
+        {!loading && error === '' && categories.length === 0 && (
+          <Text style={styles.status}>No categories available yet.</Text>
+        )}
 
         <View style={styles.grid}>
           {categories.map((category) => (
@@ -221,6 +251,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     paddingHorizontal: spacing.lg,
   },
+  status: { fontSize: fontSize.body, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: spacing.xl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.sm },
   gridItem: { width: '33.3333%', paddingHorizontal: spacing.sm, paddingBottom: spacing.lg },
 });

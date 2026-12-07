@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cardShadow, colors, fontSize, fontWeight, radius, spacing } from '@/constants/theme';
-import { categoryEmoji, categoryTint } from '@/data/categories';
-import type { Product } from '@/data/products';
+import type { Product } from '@/types/product';
 
 type Props = {
   product: Product;
@@ -15,7 +14,7 @@ export default function ProductCard({ product, onAdd }: Props) {
 
   return (
     <View style={styles.card}>
-      <View style={[styles.tile, { backgroundColor: categoryTint[product.categoryId] ?? colors.border }]}>
+      <View style={styles.tile}>
         {!failed && (
           <Image
             source={{ uri: product.image }}
@@ -24,7 +23,7 @@ export default function ProductCard({ product, onAdd }: Props) {
             accessibilityLabel={product.name}
           />
         )}
-        {failed && <Text style={styles.emoji}>{categoryEmoji[product.categoryId] ?? '🛍️'}</Text>}
+        {failed && <Text style={styles.emoji}>{'🛍️'}</Text>}
       </View>
 
       <Text style={styles.name} numberOfLines={2}>
@@ -60,6 +59,7 @@ const styles = StyleSheet.create({
   },
   tile: {
     aspectRatio: 1.1,
+    backgroundColor: colors.border,
     borderRadius: radius.md,
     overflow: 'hidden',
     alignItems: 'center',

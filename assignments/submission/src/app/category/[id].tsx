@@ -1,38 +1,98 @@
-import React from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import ProductCard from '@/components/ProductCard';
-import { colors, fontSize, fontWeight, radius, spacing } from '@/constants/theme';
-import { categories, categoryEmoji, categoryTint } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import { categoryStyle, colors, fontSize, fontWeight, radius, spacing } from '@/constants/theme';
+import type { Category } from '@/types/category';
+import type { Product } from '@/types/product';
+import { supabase } from '../../../utils/supabase';
+
+// What was loaded, and for which route ID.
+type Result = {
+  id: string;
+  category: Category | null;
+  products: Product[];
+  error: string;
+};
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const [result, setResult] = useState<Result | null>(null);
 
-  const category = categories.find((item) => item.id === id);
+  // IDs are numbers in the database, so anything else cannot match a category.
+  const validId = /^\d+$/.test(id);
+
+  useEffect(() => {
+    if (!supabase || !validId) return;
+    const client = supabase;
+    let active = true; // ignore a late response for an older ID
+
+    async function load() {
+      const [categoryResult, productResult] = await Promise.all([
+        client.from('category').select('id, name, image').eq('id', id).maybeSingle(),
+        client.from('products').select('id, category_id, name, image, quantity, price').eq('category_id', id).order('id'),
+      ]);
+      if (!active) return;
+
+      const category = categoryResult.data;
+      setResult({
+        id,
+        category: category ? { ...category, id: String(category.id) } : null,
+        products: (productResult.data ?? []).map((row) => ({
+          ...row,
+          id: String(row.id),
+          category_id: String(row.category_id),
+          price: Number(row.price),
+        })),
+        error: categoryResult.error?.message ?? productResult.error?.message ?? '',
+      });
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [id, validId]);
 
   const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  // Invalid category: a different view from the empty-category state below.
-  if (!category) {
+  const renderMessage = (emoji: string, title: string, text: string) => (
+    <View style={styles.centered}>
+      <Stack.Screen options={{ title: 'Category' }} />
+      <Text style={styles.stateEmoji}>{emoji}</Text>
+      <Text style={styles.stateTitle}>{title}</Text>
+      <Text style={styles.stateText}>{text}</Text>
+      <Pressable onPress={goHome} style={styles.cta} accessibilityRole="button">
+        <Text style={styles.ctaText}>Back to Home</Text>
+      </Pressable>
+    </View>
+  );
+
+  const notFound = () =>
+    renderMessage('🧭', 'Category not found', `We could not find a category with the ID “${id}”.`);
+
+  if (!supabase) return renderMessage('⚙️', 'Not configured', 'Supabase is not configured. Check your .env file.');
+  if (!validId) return notFound();
+
+  // A result for another ID is stale, so it counts as still loading.
+  if (result?.id !== id) {
     return (
       <View style={styles.centered}>
         <Stack.Screen options={{ title: 'Category' }} />
-        <Text style={styles.stateEmoji}>🧭</Text>
-        <Text style={styles.stateTitle}>Category not found</Text>
-        <Text style={styles.stateText}>
-          We could not find a category with the ID “{id}”. Head back and pick one from Home.
-        </Text>
-        <Pressable onPress={goHome} style={styles.cta} accessibilityRole="button">
-          <Text style={styles.ctaText}>Back to Home</Text>
-        </Pressable>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  if (result.error) return renderMessage('📡', 'Could not load products', result.error);
+
+  const { category, products } = result;
+  if (!category) return notFound();
+
+  // An odd count gets one invisible cell (null) so the last card keeps half width.
+  const gridData = products.length % 2 === 1 ? [...products, null] : products;
 
   const handleAdd = (product: Product) => {
     Alert.alert('Cart coming soon', `${product.name} will be addable to your cart soon.`);
@@ -42,25 +102,25 @@ export default function CategoryScreen() {
     <View style={styles.container}>
       <Stack.Screen options={{ title: category.name }} />
       <FlatList
-        data={categoryProducts}
-        keyExtractor={(item) => item.id}
+        data={gridData}
+        keyExtractor={(item) => item?.id ?? 'spacer'}
         numColumns={2}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            <ProductCard product={item} onAdd={handleAdd} />
+            {item && <ProductCard product={item} onAdd={handleAdd} />}
           </View>
         )}
         ListHeaderComponent={
           <View style={styles.header}>
-            <View style={[styles.headerBadge, { backgroundColor: categoryTint[category.id] }]}>
-              <Text style={styles.headerEmoji}>{categoryEmoji[category.id] ?? '🛍️'}</Text>
+            <View style={[styles.headerBadge, { backgroundColor: categoryStyle(category.name).tint }]}>
+              <Text style={styles.headerEmoji}>{categoryStyle(category.name).emoji}</Text>
             </View>
             <View>
               <Text style={styles.title}>{category.name}</Text>
               <Text style={styles.count}>
-                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} available
+                {products.length} {products.length === 1 ? 'item' : 'items'} available
               </Text>
             </View>
           </View>

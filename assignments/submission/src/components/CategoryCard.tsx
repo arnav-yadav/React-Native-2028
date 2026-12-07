@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSize, fontWeight, radius, spacing } from '@/constants/theme';
-import { categoryEmoji, categoryTint, type Category } from '@/data/categories';
+import { categoryStyle, colors, fontSize, fontWeight, radius, spacing } from '@/constants/theme';
+import type { Category } from '@/types/category';
 
 type Props = {
   category: Category;
@@ -19,7 +19,7 @@ export default function CategoryCard({ category, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={`Open ${category.name} category`}
     >
-      <View style={[styles.tile, { backgroundColor: categoryTint[category.id] ?? colors.border }]}>
+      <View style={[styles.tile, { backgroundColor: categoryStyle(category.name).tint }]}>
         {!failed && (
           <Image
             source={{ uri: category.image }}
@@ -28,7 +28,7 @@ export default function CategoryCard({ category, onPress }: Props) {
             accessibilityLabel={category.name}
           />
         )}
-        {failed && <Text style={styles.emoji}>{categoryEmoji[category.id] ?? '🛍️'}</Text>}
+        {failed && <Text style={styles.emoji}>{categoryStyle(category.name).emoji}</Text>}
       </View>
       <Text style={styles.name} numberOfLines={2}>
         {category.name}

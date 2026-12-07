@@ -24,3 +24,16 @@ export const fontWeight = { regular: '400', bold: '700' } as const;
 
 // Soft shadow tinted with the brand colour (never pure black/grey).
 export const cardShadow = '0 4px 16px rgba(10, 92, 69, 0.08)';
+
+// Emoji and pastel per category, looked up by name because database IDs are generated.
+// A category added later in the database gets the default.
+const categoryStyles: Record<string, { emoji: string; tint: string }> = {
+  Stationery: { emoji: '✏️', tint: '#DBEAFE' },
+  Snacks: { emoji: '🍿', tint: '#FEF3C7' },
+  'Study Gear': { emoji: '💡', tint: '#D1FAE5' },
+  Bottles: { emoji: '🥤', tint: '#EDE9FE' },
+  'Room Essentials': { emoji: '🛏️', tint: '#FCE7F3' },
+  'Sports Corner': { emoji: '⚽', tint: '#E2E8F0' },
+};
+
+export const categoryStyle = (name: string) => categoryStyles[name] ?? { emoji: '🛍️', tint: colors.border };

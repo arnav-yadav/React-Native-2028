@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "CampusStore",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "SUPABASE_URL",
+      "value": ""
+    },
+    {
+      "key": "SUPABASE_PUBLISHABLE_KEY",
+      "value": ""
+    },
+    {
+      "key": "CATEGORY_ID",
+      "value": "1"
+    },
+    {
+      "key": "PRODUCT_ID",
+      "value": "1"
+    },
+    {
+      "key": "CURRENT_PRICE",
+      "value": "85"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 All categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/category?select=*"
+      }
+    },
+    {
+      "name": "2 All products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=*"
+      }
+    },
+    {
+      "name": "3 Products of one category",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=*&category_id=eq.{{CATEGORY_ID}}"
+      }
+    },
+    {
+      "name": "4 Products under 100, by price",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=*&price=lt.100&order=price.asc"
+      }
+    },
+    {
+      "name": "5 Guest price update (must be denied)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?id=eq.{{PRODUCT_ID}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\": {{CURRENT_PRICE}}}"
+        }
+      }
+    },
+    {
+      "name": "6 Check product is unchanged",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price&id=eq.{{PRODUCT_ID}}"
+      }
+    }
+  ]
+}
